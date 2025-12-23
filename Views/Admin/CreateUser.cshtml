@@ -1,0 +1,86 @@
+@{
+    ViewData["Title"] = "Create User";
+}
+
+<!-- <div class="container mt-5">
+    <h2>Create New User</h2>
+    <hr />
+    <div class="row">
+        <div class="col-md-6">
+            @if (ViewBag.Error != null)
+            {
+                <div class="alert alert-danger">
+                    @ViewBag.Error
+                </div>
+            }
+            <form asp-action="CreateUser" method="post">
+                <div class="mb-3">
+                    <label class="form-label">First Name</label>
+                    <input type="text" class="form-control" name="prenom" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Last Name</label>
+                    <input type="text" class="form-control" name="nom" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-control" name="email" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-control" name="password" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Role</label>
+                    <select class="form-select" name="role" id="roleSelect" onchange="toggleFields()" required>
+                        <option value="">Select Role</option>
+                        <option value="Etudiant">Student</option>
+                        <option value="Professeur">Professor</option>
+                    </select>
+                </div>
+
+                <div id="studentFields" style="display:none;">
+                    <div class="mb-3">
+                        <label class="form-label">Apogee</label>
+                        <input type="text" class="form-control" name="apogee">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Niveau</label>
+                        <input type="text" class="form-control" name="niveau">
+                    </div>
+                </div>
+
+                <div id="profFields" style="display:none;">
+                    <div class="mb-3">
+                        <label class="form-label">Specialite</label>
+                        <input type="text" class="form-control" name="specialite">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Create User</button>
+                <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function toggleFields() {
+            var role = document.getElementById("roleSelect").value;
+            var studentFields = document.getElementById("studentFields");
+            var profFields = document.getElementById("profFields");
+
+            if (role === "Etudiant") {
+                studentFields.style.display = "block";
+                profFields.style.display = "none";
+            } else if (role === "Professeur") {
+                studentFields.style.display = "none";
+                profFields.style.display = "block";
+            } else {
+                studentFields.style.display = "none";
+                profFields.style.display = "none";
+            }
+        }
+    </script>
+} -->

@@ -1,0 +1,96 @@
+@model Project_v.Models.Exercice
+
+@{
+    ViewData["Title"] = "Soumissions";
+    Layout = "_ProfessorLayout";
+}
+
+<div class="mb-4">
+    <a asp-action="Exercises" class="text-decoration-none"><i class="fas fa-arrow-left"></i> Retour aux exercices</a>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h3>Soumissions pour : <span class="text-primary">@Model.Titre</span></h3>
+        <p class="text-muted">Groupe: @(Model.Groupe?.Nom ?? "G-?") | Date Limite: @Model.DateLimite</p>
+    </div>
+</div>
+
+<div class="card shadow border-0">
+    <div class="card-body">
+            @if (ViewBag.GroupStudents is List<Project_v.Models.Etudiant> students && students != null)
+            {
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Étudiant</th>
+                            <th>Statut</th>
+                            <th>Note / Action</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            var submissions = Model.Soumissions as ICollection<Project_v.Models.Soumission> ?? new List<Project_v.Models.Soumission>();
+                        }
+                        
+                        @foreach (var student in students)
+                        {
+                            var sub = submissions.FirstOrDefault(s => s.EtudiantId == student.Id);
+                            var isSubmitted = sub != null;
+                            
+                            <tr>
+                                <td>
+                                    <div class="fw-bold">@((student.IdNavigation?.Nom ?? "Nom") + " " + (student.IdNavigation?.Prenom ?? "Prenom"))</div>
+                                    <small class="text-muted">@student.Apogee</small>
+                                </td>
+                                <td>
+                                    @if (isSubmitted)
+                                    {
+                                        if (sub.DatePublication > Model.DateLimite)
+                                        {
+                                            <span class="badge bg-warning text-dark">Remis en retard</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-success">Remis</span>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">Non remis</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (isSubmitted)
+                                    {
+                                        if (sub.FichierPath != "QUIZ_AUTO_GRADED")
+                                        {
+                                                <a href="@sub.FichierPath" class="btn btn-sm btn-outline-primary" download><i class="fas fa-download"></i> Télécharger</a>
+                                        }
+                                        else
+                                        {
+                                            <span class="fw-bold text-primary">Score: @sub.Note</span>
+                                        }
+                                    }
+                                    else 
+                                    {
+                                        <span>-</span>
+                                    }
+                                </td>
+                                <td>
+                                    @(isSubmitted ? sub.DatePublication.ToString("g") : "-")
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <div class="alert alert-warning">
+                    Erreur : Impossible de récupérer la liste des étudiants.
+                </div>
+            }
+    </div>
+</div>

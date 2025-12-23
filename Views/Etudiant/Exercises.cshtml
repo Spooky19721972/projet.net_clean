@@ -1,0 +1,64 @@
+@model IEnumerable<Project_v.Models.Exercice>
+
+@{
+    ViewData["Title"] = "Mes Devoirs";
+    Layout = "_StudentLayout";
+}
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <h3><i class="fas fa-book me-2"></i> Mes Devoirs</h3>
+    </div>
+</div>
+
+<div class="card shadow border-0">
+    <div class="card-body">
+        @if (!Model.Any())
+        {
+             <div class="alert alert-success">Aucun devoir pour le moment ! Profitez-en.</div>
+        }
+        else
+        {
+            <div class="row">
+                @foreach (var item in Model) {
+                    var submission = item.Soumissions.FirstOrDefault();
+                    var isLate = item.DateLimite < DateTime.Now;
+                    
+                    <div class="col-md-6 col-lg-4 mb-4">
+                        <div class="card h-100 border-left-@((submission != null) ? "success" : (isLate ? "danger" : "warning")) shadow-sm">
+                            <div class="card-body">
+                                <h5 class="card-title">@item.Titre</h5>
+                                <h6 class="card-subtitle mb-2 text-muted">Prof. @item.Professeur.IdNavigation.Nom</h6>
+                                <p class="card-text">@item.Description</p>
+                                <p class="small text-muted">
+                                    <i class="far fa-clock"></i> Date limite : @item.DateLimite.ToString("f")
+                                </p>
+                                
+                                <div class="d-grid">
+                                    @if (submission != null)
+                                    {
+                                        <button class="btn btn-success disabled">
+                                            <i class="fas fa-check-circle"></i> Rendu le @submission.DatePublication.ToString("d")
+                                        </button>
+                                    }
+                                    else if (isLate)
+                                    {
+                                         <a asp-action="Submit" asp-route-id="@item.Id" class="btn btn-danger">
+                                            <i class="fas fa-exclamation-triangle"></i> Rendre en Retard
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <a asp-action="Submit" asp-route-id="@item.Id" class="btn btn-warning text-white">
+                                            <i class="fas fa-upload"></i> Rendre le devoir
+                                        </a>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>

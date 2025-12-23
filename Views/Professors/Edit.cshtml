@@ -1,0 +1,46 @@
+@model Project_v.Models.Professeur
+
+@{
+    ViewData["Title"] = "Edit Professor";
+    Layout = "_AdminLayout";
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4>Edit Professor</h4>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Edit" method="post">
+                        <div class="text-danger">@Html.ValidationSummary(false)</div>
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        
+                        <div class="mb-3">
+                            <label class="form-label">First Name</label>
+                            <input name="prenom" class="form-control" value="@Model.IdNavigation.Prenom" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Last Name</label>
+                            <input name="nom" class="form-control" value="@Model.IdNavigation.Nom" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input name="email" type="email" class="form-control" value="@Model.IdNavigation.Email" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Speciality</label>
+                            <input name="specialite" class="form-control" value="@Model.Specialite" required />
+                        </div>
+
+                        <div class="form-group">
+                            <button type="submit" class="btn btn-primary">Save Changes</button>
+                            <a asp-action="Index" class="btn btn-secondary">Back</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

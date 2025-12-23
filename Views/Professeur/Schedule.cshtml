@@ -1,0 +1,50 @@
+@{
+    ViewData["Title"] = "Mon Emploi du Temps";
+    Layout = "_ProfessorLayout";
+}
+
+<!-- FullCalendar CSS -->
+<link href='https://cdn.jsdelivr.net/npm/fullcalendar@5.10.1/main.min.css' rel='stylesheet' />
+
+<div class="container-fluid">
+    <div class="row mb-3">
+        <div class="col-md-12">
+            <h3><i class="fas fa-calendar-week me-2"></i> Mon Emploi du Temps</h3>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card shadow border-0">
+                <div class="card-body">
+                    <div id='calendar'></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src='https://cdn.jsdelivr.net/npm/fullcalendar@5.10.1/main.min.js'></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var calendarEl = document.getElementById('calendar');
+            var calendar = new FullCalendar.Calendar(calendarEl, {
+                initialView: 'timeGridWeek',
+                headerToolbar: {
+                     left: '',
+                     center: 'title',
+                     right: ''
+                },
+                allDaySlot: false,
+                slotMinTime: '08:00:00',
+                slotMaxTime: '18:00:00',
+                weekends: true,
+                events: '/Professeur/GetMyEvents', // Fetch events for this professor
+                height: 'auto',
+                contentHeight: 600
+            });
+            calendar.render();
+        });
+    </script>
+}

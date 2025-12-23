@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - SmartStudy Admin</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+</head>
+<body>
+    <div class="admin-wrapper">
+        <!-- Sidebar -->
+        <nav id="sidebar">
+            <div class="sidebar-header">
+                <h3>SmartStudy</h3>
+            </div>
+
+            <ul class="list-unstyled components">
+                <li class="@(ViewContext.RouteData.Values["Controller"].ToString() == "Admin" ? "active" : "")">
+                    <a asp-controller="Admin" asp-action="Index"><i class="fas fa-tachometer-alt me-2"></i> Dashboard</a>
+                </li>
+                <li class="@(ViewContext.RouteData.Values["Controller"].ToString() == "Groups" ? "active" : "")">
+                    <a asp-controller="Groups" asp-action="Index"><i class="fas fa-users me-2"></i> Groups</a>
+                </li>
+                <li class="@(ViewContext.RouteData.Values["Controller"].ToString() == "Students" ? "active" : "")">
+                    <a asp-controller="Students" asp-action="Index"><i class="fas fa-user-graduate me-2"></i> Students</a>
+                </li>
+                <li class="@(ViewContext.RouteData.Values["Controller"].ToString() == "Professors" ? "active" : "")">
+                    <a asp-controller="Professors" asp-action="Index"><i class="fas fa-chalkboard-teacher me-2"></i> Professors</a>
+                </li>
+                <li class="@(ViewContext.RouteData.Values["Controller"].ToString() == "Schedules" ? "active" : "")">
+                    <a asp-controller="Schedules" asp-action="Index"><i class="fas fa-calendar-alt me-2"></i> Schedules</a>
+                </li>
+            </ul>
+
+            <ul class="list-unstyled components">
+                <li>
+                     <form asp-controller="Account" asp-action="Logout" method="post" class="d-grid gap-2 px-3">
+                        <button type="submit" class="btn btn-outline-light"><i class="fas fa-sign-out-alt me-2"></i> Logout</button>
+                    </form>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Page Content -->
+        <div id="content">
+            <nav class="navbar navbar-expand-lg navbar-light bg-light rounded mb-4">
+                <div class="container-fluid">
+                   <span class="navbar-text">
+                        Welcome, <b>@User.Identity.Name</b>
+                    </span>
+                </div>
+            </nav>
+
+            @RenderBody()
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,50 @@
+@model IEnumerable<Project_v.Models.Exercice>
+
+@{
+    ViewData["Title"] = "Mes Exercices";
+    Layout = "_ProfessorLayout";
+}
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <h3><i class="fas fa-book-open me-2"></i> Mes Exercices</h3>
+    </div>
+    <div class="col-md-6 text-end">
+        <a asp-action="CreateExercise" class="btn btn-success rounded-pill px-4"><i class="fas fa-plus"></i> Nouvel Exercice</a>
+    </div>
+</div>
+
+<div class="card shadow border-0">
+    <div class="card-body">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Titre</th>
+                    <th>Groupe</th>
+                    <th>Date Publication</th>
+                    <th>Date Limite</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+
+        @foreach (var group in Model.GroupBy(e => e.Groupe)) {
+                <tr class="table-secondary">
+                    <td colspan="5" class="fw-bold"><i class="fas fa-users me-2"></i> @group.Key.Nom</td>
+                </tr>
+                foreach (var item in group) {
+                <tr>
+                    <td class="ps-4">@item.Titre</td>
+                    <td><span class="badge bg-info text-dark">@item.Groupe.Nom</span></td>
+                    <td>@item.DatePublication.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td class="@(item.DateLimite < DateTime.Now ? "text-danger" : "text-success")">@item.DateLimite.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>
+                        <a asp-action="Submissions" asp-route-id="@item.Id" class="btn btn-sm btn-primary text-white"><i class="fas fa-file-download me-1"></i> Voir Soumissions</a>
+                    </td>
+                </tr>
+                }
+        }
+            </tbody>
+        </table>
+    </div>
+</div>

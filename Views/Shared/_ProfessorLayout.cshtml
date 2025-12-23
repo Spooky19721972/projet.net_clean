@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Professor Portal</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/professor.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+</head>
+<body>
+    <div class="prof-wrapper">
+        <!-- Sidebar -->
+        <nav id="sidebar-prof">
+            <div class="sidebar-header">
+                <h3><i class="fas fa-graduation-cap me-2"></i>Espace Prof</h3>
+            </div>
+
+            <ul class="list-unstyled components">
+                <li class="@(ViewContext.RouteData.Values["Action"].ToString() == "Index" ? "active" : "")">
+                    <a asp-controller="Professeur" asp-action="Index"><i class="fas fa-home me-2"></i> Dashboard</a>
+                </li>
+                <li class="@(ViewContext.RouteData.Values["Action"].ToString() == "Schedule" ? "active" : "")">
+                    <a asp-controller="Professeur" asp-action="Schedule"><i class="fas fa-calendar-week me-2"></i> My Schedule</a>
+                </li>
+                <li class="@(ViewContext.RouteData.Values["Action"].ToString() == "Exercises" || ViewContext.RouteData.Values["Action"].ToString() == "CreateExercise" ? "active" : "")">
+                    <a asp-controller="Professeur" asp-action="Exercises"><i class="fas fa-book-open me-2"></i> Exercises</a>
+                </li>
+            </ul>
+
+            <ul class="list-unstyled components">
+                <li>
+                     <form asp-controller="Account" asp-action="Logout" method="post" class="d-grid gap-2 px-3">
+                        <button type="submit" class="btn btn-outline-light"><i class="fas fa-sign-out-alt me-2"></i> Logout</button>
+                    </form>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Page Content -->
+        <div id="content" class="w-100 p-4 bg-light">
+            <nav class="navbar navbar-expand-lg navbar-light bg-white rounded shadow-sm mb-4">
+                <div class="container-fluid">
+                   <span class="navbar-text">
+                        <i class="fas fa-user-circle me-1"></i> Welcome, <b>@User.Identity.Name</b>
+                    </span>
+                </div>
+            </nav>
+
+            @RenderBody()
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

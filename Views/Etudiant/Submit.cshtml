@@ -1,0 +1,72 @@
+@model Project_v.Models.Exercice
+
+@{
+    ViewData["Title"] = "Rendre un Devoir";
+    Layout = "_StudentLayout";
+}
+
+<div class="container pb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow border-0">
+                <div class="card-header bg-white pt-4 pb-0 border-0">
+                    <h4>@Model.Titre</h4>
+                    <span class="badge bg-secondary">@Model.Groupe.Nom</span>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">@Model.Description</p>
+                    <hr />
+                    
+                    <form asp-action="Submit" enctype="multipart/form-data" method="post">
+                        <div class="text-danger">@Html.ValidationSummary(false)</div>
+                        <input type="hidden" name="exerciceId" value="@Model.Id" />
+
+                        @if(Model is Project_v.Models.QCM qcm && qcm.Questions.Any())
+                        {
+                            <!-- QUIZ MODE -->
+                            <h5 class="mb-4 text-primary"><i class="fas fa-question-circle me-2"></i>Répondez aux questions</h5>
+                            
+                            @foreach(var question in qcm.Questions)
+                            {
+                                <div class="card mb-4 border-light bg-light">
+                                    <div class="card-body">
+                                        <h6 class="fw-bold">@question.Enonce <span class="badge bg-secondary float-end">@question.Points pts</span></h6>
+                                        <div class="mt-3">
+                                            @foreach(var choix in question.Choix)
+                                            {
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox" name="reponses[@question.Id]" value="@choix.Id" id="c_@choix.Id">
+                                                    <label class="form-check-label" for="c_@choix.Id">
+                                                        @choix.Libelle
+                                                    </label>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                            
+                            <div class="alert alert-warning">
+                                <i class="fas fa-info-circle me-1"></i> Ce quiz sera noté automatiquement dès validation.
+                            </div>
+                        }
+                        else
+                        {
+                            <!-- FILE UPLOAD MODE -->
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">Votre travail (Fichier)</label>
+                                <input type="file" name="file" class="form-control" required />
+                                <div class="form-text">Formats acceptés : PDF, Images, Word.</div>
+                            </div>
+                        }
+
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-success btn-lg">Envoyer / Valider</button>
+                            <a asp-action="Exercises" class="btn btn-outline-secondary">Annuler</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

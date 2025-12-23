@@ -1,0 +1,163 @@
+@model Project_v.Models.EmploiDuTemp
+
+@{
+    ViewData["Title"] = "Manage Schedule";
+    Layout = "_AdminLayout";
+}
+
+<!-- FullCalendar CSS -->
+<link href='https://cdn.jsdelivr.net/npm/fullcalendar@5.10.1/main.min.css' rel='stylesheet' />
+
+<div class="container-fluid">
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <h3>Schedule for @Model.Groupe.Nom (Semester @Model.Semestre)</h3>
+        </div>
+        <div class="col-md-6 text-end">
+             <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card shadow">
+                <div class="card-body">
+                    <div id='calendar'></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Event Modal -->
+<div class="modal fade" id="addEventModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add Course Session</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addEventForm">
+                    <input type="hidden" id="scheduleId" value="@Model.Id" />
+                    <input type="hidden" id="dayOfWeek" />
+                    <input type="hidden" id="startTimeStr" />
+
+                    <div class="mb-3">
+                        <label class="form-label">Professor</label>
+                        <select id="professorId" class="form-select" required>
+                            @foreach (var prof in ViewBag.Professeurs)
+                            {
+                                <option value="@prof.Id">@prof.IdNavigation.Nom @prof.IdNavigation.Prenom (@prof.Specialite)</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Room</label>
+                        <input type="text" id="room" class="form-control" required placeholder="e.g. A101" />
+                    </div>
+                     <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Start Time</label>
+                            <input type="time" id="startTime" class="form-control" required />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">End Time</label>
+                             <input type="time" id="endTime" class="form-control" required />
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" onclick="saveEvent()">Save</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src='https://cdn.jsdelivr.net/npm/fullcalendar@5.10.1/main.min.js'></script>
+    <script>
+        var calendar;
+        document.addEventListener('DOMContentLoaded', function() {
+            var calendarEl = document.getElementById('calendar');
+            calendar = new FullCalendar.Calendar(calendarEl, {
+                initialView: 'timeGridWeek',
+                headerToolbar: {
+                     left: '',
+                     center: 'title',
+                     right: ''
+                },
+                allDaySlot: false,
+                slotMinTime: '08:00:00',
+                slotMaxTime: '18:00:00',
+                weekends: true, // Display weekends if needed
+                events: {
+                    url: '/Schedules/GetEvents?id=@Model.Id',
+                    failure: function() {
+                        alert('There was an error while fetching events!');
+                    }
+                },
+                dateClick: function(info) {
+                    // Pre-fill modal
+                    var date = new Date(info.date);
+                    var day = date.getDay(); // 0 is Sunday
+                    var time = date.toTimeString().split(' ')[0].substring(0,5);
+
+                    document.getElementById('dayOfWeek').value = day;
+                    document.getElementById('startTime').value = time;
+                    // Default duration 1.5h
+                    // Logic to calculate end time omitted for brevity, user can set manually
+                    
+                    var modal = new bootstrap.Modal(document.getElementById('addEventModal'));
+                    modal.show();
+                },
+                eventClick: function(info) {
+                    if(confirm("Delete this session?")) {
+                        fetch('/Schedules/DeleteEvent?id=' + info.event.id, { method: 'POST' })
+                        .then(response => {
+                            if(response.ok) {
+                                info.event.remove();
+                            } else {
+                                alert('Error deleting event');
+                            }
+                        });
+                    }
+                }
+            });
+            calendar.render();
+        });
+
+        function saveEvent() {
+            var data = {
+                ScheduleId: parseInt(document.getElementById('scheduleId').value),
+                DayOfWeek: parseInt(document.getElementById('dayOfWeek').value),
+                StartTime: document.getElementById('startTime').value,
+                EndTime: document.getElementById('endTime').value,
+                Room: document.getElementById('room').value,
+                ProfessorId: parseInt(document.getElementById('professorId').value)
+            };
+
+            fetch('/Schedules/CreateEvent', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if(data.id) {
+                     var modalEl = document.getElementById('addEventModal');
+                     var modal = bootstrap.Modal.getInstance(modalEl);
+                     modal.hide();
+                     calendar.refetchEvents();
+                     alert("Session added!");
+                } else {
+                    alert('Error adding session');
+                }
+            });
+        }
+    </script>
+}

@@ -1,0 +1,62 @@
+/* Student Layout Styles */
+.student-wrapper {
+    display: flex;
+    width: 100%;
+    align-items: stretch;
+}
+
+#sidebar-student {
+    min-width: 250px;
+    max-width: 250px;
+    background: #27ae60;
+    /* Green/Nature Theme */
+    color: #fff;
+    transition: all 0.3s;
+    min-height: 100vh;
+}
+
+#sidebar-student .sidebar-header {
+    padding: 20px;
+    background: #2ecc71;
+    /* Brighter green for header */
+}
+
+#sidebar-student ul.components {
+    padding: 20px 0;
+    border-bottom: 1px solid #2ecc71;
+}
+
+#sidebar-student ul a {
+    padding: 15px;
+    font-size: 1.1em;
+    display: block;
+    color: #ecf0f1;
+    text-decoration: none;
+}
+
+#sidebar-student ul a:hover {
+    color: #27ae60;
+    background: #fff;
+}
+
+#sidebar-student ul li.active>a {
+    color: #fff;
+    background: #1e8449;
+}
+
+/* Student Card Styles */
+.card-student {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s;
+}
+
+.card-student:hover {
+    transform: translateY(-5px);
+}
+
+.bg-gradient-primary-student {
+    background: linear-gradient(45deg, #2ecc71, #27ae60);
+    color: white;
+}

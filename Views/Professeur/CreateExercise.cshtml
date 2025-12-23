@@ -1,0 +1,174 @@
+@model Project_v.Models.Exercice
+
+@{
+    ViewData["Title"] = "Créer un Quiz / Exercice";
+    Layout = "_ProfessorLayout";
+}
+
+<div class="container pb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card shadow border-0">
+                <div class="card-header bg-white border-bottom-0 pt-4 pb-0">
+                    <h4>Créer un nouveau Quiz</h4>
+                </div>
+                <div class="card-body">
+                    <form asp-action="CreateExercise" method="post" id="quizForm">
+                        <div class="text-danger">@Html.ValidationSummary(false)</div>
+                        
+                        <!-- Basic Info -->
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Titre</label>
+                                <input asp-for="Titre" class="form-control" placeholder="Titre du Quiz" />
+                                <span asp-validation-for="Titre" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Groupe Cible</label>
+                                 <select asp-for="GroupeId" class="form-select" asp-items="@(new SelectList(ViewBag.Groupes, "Id", "Nom"))">
+                                    <option value="">-- Sélectionner un Groupe --</option>
+                                </select>
+                                 <span asp-validation-for="GroupeId" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Description / Consignes</label>
+                            <textarea asp-for="Description" class="form-control" rows="2"></textarea>
+                             <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">Date Limite</label>
+                            <input asp-for="DateLimite" class="form-control" type="datetime-local" />
+                             <span asp-validation-for="DateLimite" class="text-danger"></span>
+                        </div>
+
+                        <hr />
+                        
+                        <!-- Assignment Type -->
+                        <div class="mb-4">
+                            <label class="form-label d-block fw-bold">Type d'évaluation</label>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="AssignmentType" id="typeFile" value="FILE" onchange="toggleType()">
+                                <label class="form-check-label" for="typeFile">Dépôt de Fichier (Devoir)</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="AssignmentType" id="typeQuiz" value="QUIZ" checked onchange="toggleType()">
+                                <label class="form-check-label" for="typeQuiz">Quiz en ligne</label>
+                            </div>
+                        </div>
+
+                        <hr />
+                        
+                        <!-- Questions Section -->
+                        <div id="questionsSection">
+                            <h5 class="mb-3 text-primary"><i class="fas fa-list-ol me-2"></i>Questions</h5>
+                            <div id="questionsContainer">
+                                <!-- Questions will be added here via JS -->
+                            </div>
+    
+                            <div class="mb-4">
+                                <button type="button" class="btn btn-outline-primary" onclick="addQuestion()">
+                                    <i class="fas fa-plus"></i> Ajouter une Question
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg">Publier</button>
+                            <a asp-action="Exercises" class="btn btn-outline-secondary">Annuler</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let questionIndex = 0;
+
+        function addQuestion() {
+            const container = document.getElementById('questionsContainer');
+            const html = `
+                <div class="card mb-3 border-light bg-light question-item" id="q_${questionIndex}">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between mb-2">
+                            <h6>Question ${questionIndex + 1}</h6>
+                            <button type="button" class="btn btn-sm btn-danger" onclick="removeQuestion(${questionIndex})"><i class="fas fa-trash"></i></button>
+                        </div>
+                        <input type="hidden" name="Questions[${questionIndex}].Type" value="MultipleChoice" />
+                        <div class="row mb-2">
+                            <div class="col-md-9">
+                                <input name="Questions[${questionIndex}].Enonce" class="form-control" placeholder="Intitulé de la question" required />
+                            </div>
+                            <div class="col-md-3">
+                                <input name="Questions[${questionIndex}].Points" type="number" class="form-control" placeholder="Points" value="1" step="0.5" required />
+                            </div>
+                        </div>
+                        
+                        <div class="ms-4">
+                            <label class="small text-muted mb-1">Choix de réponse (Cochez la bonne réponse)</label>
+                            <div id="choices_${questionIndex}">
+                                ${getChoiceHtml(questionIndex, 0)}
+                                ${getChoiceHtml(questionIndex, 1)}
+                            </div>
+                            <button type="button" class="btn btn-sm btn-link text-decoration-none" onclick="addChoice(${questionIndex})">+ Ajouter un choix</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.insertAdjacentHTML('beforeend', html);
+            questionIndex++;
+        }
+
+        function getChoiceHtml(qIdx, cIdx) {
+            return `
+                <div class="input-group mb-2 choice-item">
+                    <div class="input-group-text">
+                        <input class="form-check-input mt-0" type="checkbox" name="Questions[${qIdx}].Choix[${cIdx}].EstCorrect" value="true">
+                        <!-- MVC Checkbox hidden input hack handling manually if needed, but value=true works for simple cases -->
+                        <input type="hidden" name="Questions[${qIdx}].Choix[${cIdx}].EstCorrect" value="false">
+                    </div>
+                    <input type="text" name="Questions[${qIdx}].Choix[${cIdx}].Libelle" class="form-control" placeholder="Réponse ${cIdx + 1}" required>
+                </div>
+            `;
+        }
+
+        function addChoice(qIdx) {
+            const container = document.getElementById(`choices_${qIdx}`);
+            const cIdx = container.querySelectorAll('.choice-item').length;
+            container.insertAdjacentHTML('beforeend', getChoiceHtml(qIdx, cIdx));
+        }
+
+        function removeQuestion(idx) {
+            document.getElementById(`q_${idx}`).remove();
+        }
+
+        // Initialize with one question
+        addQuestion();
+        
+        function toggleType() {
+            const isQuiz = document.getElementById('typeQuiz').checked;
+            const qSection = document.getElementById('questionsSection');
+            const container = document.getElementById('questionsContainer');
+            
+            if (isQuiz) {
+                qSection.style.display = 'block';
+                // If no questions exist, add one
+                if (container.children.length === 0) {
+                   addQuestion(); 
+                }
+            } else {
+                qSection.style.display = 'none';
+                // Remove all questions logic to avoid validation errors? 
+                // Ideally, we just hide them. The controller already cleans up empty questions or we can clear innerHTML.
+                // Clearing is safer to ensure no phantom data is sent.
+                container.innerHTML = ''; 
+                questionIndex = 0; 
+            }
+        }
+    </script>
+}

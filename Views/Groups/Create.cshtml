@@ -1,0 +1,48 @@
+@model Project_v.Models.Groupe
+
+@{
+    ViewData["Title"] = "Create Group";
+    Layout = "_AdminLayout";
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4>Create Group</h4>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Create">
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                        <div class="mb-3">
+                            <label asp-for="Nom" class="form-label">Name</label>
+                            <input asp-for="Nom" class="form-control" placeholder="e.g. Groupe 1" />
+                            <span asp-validation-for="Nom" class="text-danger"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Annee" class="form-label">Year</label>
+                            <select asp-for="Annee" class="form-select">
+                                <option value="">-- Select Year --</option>
+                                <option value="1ère année">1ère année</option>
+                                <option value="2ème année">2ème année</option>
+                                <option value="3ème année">3ème année</option>
+                                <option value="4ème année">4ème année</option>
+                                <option value="5ème année">5ème année</option>
+                            </select>
+                            <span asp-validation-for="Annee" class="text-danger"></span>
+                        </div>
+                        <div class="form-group">
+                            <input type="submit" value="Create" class="btn btn-primary" />
+                            <a asp-action="Index" class="btn btn-secondary">Back</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
